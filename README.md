@@ -26,14 +26,32 @@ as a deterministic version 1 contract.
 
 ## Requirements
 
-- Go 1.24 or newer
 - Node.js 20 or newer
 - TypeScript 5.9.3 in the checked project
 
 Slick requires the exact TypeScript version because compiler behavior is part
 of its semantic contract.
 
-## Build
+## Install on Linux
+
+Prebuilt releases support x86-64 and ARM64 Linux.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/marcelsud/slick-ts/main/install.sh | sh
+```
+
+The installer verifies the release checksum and installs `slick` to
+`$HOME/.local/bin`. It does not invoke `sudo`. Set `SLICK_VERSION` to install a
+specific tag or `SLICK_INSTALL_DIR` to use another destination.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/marcelsud/slick-ts/main/install.sh |
+  SLICK_VERSION=v0.1.0 SLICK_INSTALL_DIR="$HOME/bin" sh
+```
+
+## Build from source
+
+Building Slick requires Go 1.24 or newer.
 
 ```sh
 git clone https://github.com/marcelsud/slick-ts.git

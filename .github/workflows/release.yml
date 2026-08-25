@@ -1,0 +1,46 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: go test -count=1 ./...
+      - run: go vet ./...
+      - name: Build Linux archives
+        run: |
+          mkdir -p dist/amd64 dist/arm64
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -buildvcs=false -trimpath -ldflags="-s -w" -o dist/amd64/slick ./cmd/slick
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -buildvcs=false -trimpath -ldflags="-s -w" -o dist/arm64/slick ./cmd/slick
+          tar -C dist/amd64 -czf dist/slick-linux-amd64.tar.gz slick
+          tar -C dist/arm64 -czf dist/slick-linux-arm64.tar.gz slick
+          cd dist
+          sha256sum slick-linux-amd64.tar.gz slick-linux-arm64.tar.gz > checksums.txt
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            dist/slick-linux-amd64.tar.gz \
+            dist/slick-linux-arm64.tar.gz \
+            dist/checksums.txt \
+            --generate-notes \
+            --title "$GITHUB_REF_NAME" \
+            --verify-tag
