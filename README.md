@@ -26,14 +26,32 @@ as a deterministic version 1 contract.
 
 ## Requirements
 
-- Go 1.24 or newer
 - Node.js 20 or newer
 - TypeScript 5.9.3 in the checked project
 
 Slick requires the exact TypeScript version because compiler behavior is part
 of its semantic contract.
 
-## Build
+## Install on Linux
+
+Prebuilt releases support x86-64 and ARM64 Linux.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/marcelsud/slick-ts/main/install.sh | sh
+```
+
+The installer verifies the release checksum and installs `slick` to
+`$HOME/.local/bin`. It does not invoke `sudo`. Set `SLICK_VERSION` to install a
+specific tag or `SLICK_INSTALL_DIR` to use another destination.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/marcelsud/slick-ts/main/install.sh |
+  SLICK_VERSION=v0.1.0 SLICK_INSTALL_DIR="$HOME/bin" sh
+```
+
+## Build from source
+
+Building Slick requires Go 1.24 or newer.
 
 ```sh
 git clone https://github.com/marcelsud/slick-ts.git
@@ -42,22 +60,23 @@ npm ci
 go build -o slick ./cmd/slick
 ```
 
-The command creates the `slick` executable in the repository root.
+The command creates the `slick` executable in the repository root. Move it to
+a directory on `PATH`, or replace `slick` with `./slick` in the examples below.
 
 ## Check a project
 
 Run Slick from a TypeScript project.
 
 ```sh
-./slick check
+slick check
 ```
 
 Pass a path when the project is in another location.
 
 ```sh
-./slick check path/to/project
-./slick check path/to/project/src/main.ts
-./slick check path/to/project/tsconfig.json
+slick check path/to/project
+slick check path/to/project/src/main.ts
+slick check path/to/project/tsconfig.json
 ```
 
 The path can identify a directory, a source file, or a `tsconfig.json` file.
@@ -82,7 +101,7 @@ src/main.ts:1:7 - error TS2322: Type 'number' is not assignable to type 'string'
 Use `--json` for deterministic machine-readable output.
 
 ```sh
-./slick check --json path/to/project
+slick check --json path/to/project
 ```
 
 The command returns a version 1 document.
@@ -131,8 +150,8 @@ until their values reach authored code.
 ## Check change risk
 
 ```sh
-./slick crap --coverage coverage/coverage-final.json --threshold 30 [path]
-./slick crap --json --coverage coverage/coverage-final.json --threshold 30 [path]
+slick crap --coverage coverage/coverage-final.json --threshold 30 [path]
+slick crap --json --coverage coverage/coverage-final.json --threshold 30 [path]
 ```
 
 The command reads Istanbul `coverage-final.json`, computes cyclomatic
@@ -151,8 +170,8 @@ function's canonical symbol, range, complexity, coverage fraction, and score.
 ## Describe a symbol
 
 ```sh
-./slick describe <symbol> [path]
-./slick describe --json <symbol> [path]
+slick describe <symbol> [path]
+slick describe --json <symbol> [path]
 ```
 
 Slick resolves local functions, class methods, namespaces, and reachable
@@ -167,8 +186,8 @@ return nonzero with deterministic `error.alternatives`.
 ## Build a project
 
 ```sh
-./slick build [path]
-./slick build --json [path]
+slick build [path]
+slick build --json [path]
 ```
 
 Build runs the same TypeScript and Slick checks, then delegates JavaScript,
@@ -227,7 +246,7 @@ Set `SLICK_TYPESCRIPT_PATH` only when normal project resolution is not
 available.
 
 ```sh
-SLICK_TYPESCRIPT_PATH=/absolute/path/to/typescript.js ./slick check
+SLICK_TYPESCRIPT_PATH=/absolute/path/to/typescript.js slick check
 ```
 
 The specified compiler must be TypeScript 5.9.3.
